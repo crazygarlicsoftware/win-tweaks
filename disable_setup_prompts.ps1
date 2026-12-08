@@ -78,6 +78,66 @@ Set-RegistryValue `
     'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' `
     'SilentInstalledAppsEnabled' 0
 
+Write-Host "`n=== Disabling Ads and Suggestions ===`n"
+
+# Start menu "Recommended" promotions (tips, shortcuts, new apps)
+Set-RegistryValue `
+    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' `
+    'Start_IrisRecommendations' 0
+
+# Account nags in Start ("Back up your PC", Microsoft 365 offers)
+Set-RegistryValue `
+    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' `
+    'Start_AccountNotifications' 0
+
+# Suggested content on the Settings home page
+foreach ($id in '338393', '353694', '353696') {
+    Set-RegistryValue `
+        'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\ContentDeliveryManager' `
+        "SubscribedContent-${id}Enabled" 0
+}
+
+# OneDrive and Microsoft 365 ads in File Explorer
+Set-RegistryValue `
+    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced' `
+    'ShowSyncProviderNotifications' 0
+
+# Bing web results in Start search. The policy also hides recent searches in
+# the File Explorer search box.
+Set-RegistryValue `
+    'HKCU:\SOFTWARE\Policies\Microsoft\Windows\Explorer' `
+    'DisableSearchBoxSuggestions' 1
+
+Set-RegistryValue `
+    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Search' `
+    'BingSearchEnabled' 0
+
+# Search highlights (daily pictures and trending searches in Start search)
+Set-RegistryValue `
+    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\SearchSettings' `
+    'IsDynamicSearchBoxEnabled' 0
+
+Set-RegistryValue `
+    'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Windows Search' `
+    'EnableDynamicContentInWSB' 0
+
+# Personalized ads: advertising ID and "tailored experiences"
+Set-RegistryValue `
+    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo' `
+    'Enabled' 0
+
+Set-RegistryValue `
+    'HKLM:\SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo' `
+    'DisabledByGroupPolicy' 1
+
+Set-RegistryValue `
+    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Privacy' `
+    'TailoredExperiencesWithDiagnosticDataEnabled' 0
+
+Set-RegistryValue `
+    'HKCU:\SOFTWARE\Policies\Microsoft\Windows\CloudContent' `
+    'DisableTailoredExperiencesWithDiagnosticData' 1
+
 Write-Host "`n=== Removing Edge Desktop Shortcut ===`n"
 
 foreach ($path in @("$env:USERPROFILE\Desktop\Microsoft Edge.lnk", "C:\Users\Public\Desktop\Microsoft Edge.lnk")) {

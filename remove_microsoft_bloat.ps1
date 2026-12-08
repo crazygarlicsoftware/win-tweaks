@@ -1,7 +1,7 @@
 #Requires -RunAsAdministrator
 <#
   Removes optional Microsoft consumer software and disables related background
-  features. Core Windows components, drivers, Microsoft Store, Edge/WebView,
+  and AI features. Core Windows components, drivers, Microsoft Store, Edge/WebView,
   Defender, Search, Windows Update, Terminal, PowerShell, and user files stay.
 
   OneDrive data is never deleted. If a known folder is redirected into OneDrive,
@@ -15,6 +15,13 @@ param(
 
 $ErrorActionPreference = 'Continue'
 $script:CleanupFailed = $false
+
+# PowerShell 7 can't load the DISM module natively ("Class not registered" from
+# Get-AppxProvisionedPackage), so load it through the Windows PowerShell 5.1
+# compatibility session. Windows PowerShell itself needs nothing extra.
+if ($PSVersionTable.PSEdition -eq 'Core') {
+    Import-Module Dism -UseWindowsPowerShell -WarningAction SilentlyContinue
+}
 
 function Set-RegistryDword {
     param(
@@ -220,6 +227,54 @@ foreach ($shortcut in $copilotShortcuts) {
     }
 }
 
+# "Ask Copilot" in the File Explorer right-click menu
+$askCopilot = '{CB3B0003-8088-4EDE-8769-8B354AB2FF8C}'
+foreach ($root in 'HKLM:', 'HKCU:') {
+    $blocked = "$root\SOFTWARE\Microsoft\Windows\CurrentVersion\Shell Extensions\Blocked"
+    if (-not (Test-Path -LiteralPath $blocked)) {
+        New-Item -Path $blocked -Force | Out-Null
+    }
+    New-ItemProperty -Path $blocked -Name $askCopilot -Value 'Ask Copilot' `
+        -PropertyType String -Force | Out-Null
+    Write-Host "  SET  $blocked\$askCopilot = Ask Copilot"
+}
+
+# Copilot in Edge: the toolbar button and the sidebar. Edge then shows
+# "Your browser is managed by your organization", which is expected.
+Set-RegistryDword `
+    -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' `
+    -Name 'Microsoft365CopilotChatIconEnabled' -Value 0
+Set-RegistryDword `
+    -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' `
+    -Name 'HubsSidebarEnabled' -Value 0
+
+Write-Host "`n=== Disabling Windows AI Features ===`n"
+
+$windowsAi = 'SOFTWARE\Policies\Microsoft\Windows\WindowsAI'
+
+# Recall (Copilot+ PCs): stop it from being turned on and stop snapshots.
+Set-RegistryDword -Path "HKLM:\$windowsAi" -Name 'AllowRecallEnablement' -Value 0
+
+foreach ($root in 'HKLM:', 'HKCU:') {
+    Set-RegistryDword -Path "$root\$windowsAi" -Name 'DisableAIDataAnalysis' -Value 1
+    # Click to Do (Copilot+ PCs)
+    Set-RegistryDword -Path "$root\$windowsAi" -Name 'DisableClickToDo' -Value 1
+}
+
+# Paint: Cocreator, Generative Fill and Image Creator. Microsoft documents both
+# keys, so set both.
+foreach ($name in 'DisableCocreator', 'DisableGenerativeFill', 'DisableImageCreator') {
+    Set-RegistryDword -Path "HKLM:\$windowsAi" -Name $name -Value 1
+    Set-RegistryDword `
+        -Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint' `
+        -Name $name -Value 1
+}
+
+# Notepad: Copilot and AI writing tools
+Set-RegistryDword `
+    -Path 'HKLM:\SOFTWARE\Policies\WindowsNotepad' `
+    -Name 'DisableAIFeatures' -Value 1
+
 Write-Host "`n=== Removing OneDrive ===`n"
 
 if ((Test-OneDriveKnownFolderRedirection) -and -not $ForceOneDriveRemoval) {
@@ -249,13 +304,16 @@ Write-Host "`n=== Removing Optional Microsoft Consumer Apps ===`n"
 $optionalApps = @(
     'Clipchamp.Clipchamp',
     'Microsoft.BingNews',
+    'Microsoft.BingSearch',
     'Microsoft.BingWeather',
     'Microsoft.GamingApp',
     'Microsoft.GetHelp',
+    'Microsoft.Getstarted',
     'Microsoft.MicrosoftOfficeHub',
     'Microsoft.MicrosoftSolitaireCollection',
     'Microsoft.OutlookForWindows',
     'Microsoft.PowerAutomateDesktop',
+    'Microsoft.Todos',
     'Microsoft.Windows.DevHome',
     'Microsoft.WindowsFeedbackHub',
     'Microsoft.Xbox.TCUI',
@@ -264,6 +322,7 @@ $optionalApps = @(
     'Microsoft.XboxSpeechToTextOverlay',
     'Microsoft.YourPhone',
     'Microsoft.ZuneMusic',
+    'MicrosoftCorporationII.MicrosoftFamily',
     'MicrosoftCorporationII.QuickAssist',
     'Microsoft.WidgetsPlatformRuntime',
     'MicrosoftWindows.Client.WebExperience',

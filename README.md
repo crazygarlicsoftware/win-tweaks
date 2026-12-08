@@ -1,31 +1,61 @@
 # win-tweaks
 
-Double-click tools that clean up a fresh Windows 11 install. Nothing to
-install: they use the PowerShell that comes with Windows.
+**Make a fresh Windows 11 PC yours: no ads, no nags, no Copilot. One double-click.**
+
+![Windows 11](https://img.shields.io/badge/Windows-11-0078D4)
+![Nothing to install](https://img.shields.io/badge/install-nothing-brightgreen)
+![License: MIT](https://img.shields.io/badge/license-MIT-blue)
+
+## Why this exists
+
+A brand-new Windows 11 PC isn't really clean. Out of the box it:
+
+- shows ads and "suggestions" in Start, Settings, File Explorer, search and the
+  lock screen
+- keeps asking you to "finish setting up" with OneDrive, Microsoft 365 and more
+- puts Copilot and other AI features in the taskbar, the right-click menu, Edge,
+  Paint and Notepad
+- comes with apps most people never open: News, Xbox, Solitaire, Clipchamp,
+  Teams and others
+- starts OneDrive every time you sign in
+
+Turning all of that off by hand means visiting dozens of settings pages, and
+some of it has no setting at all, only hidden registry and policy switches.
+**win-tweaks does it all in one double-click.**
+
+## What you can count on
+
+- **Nothing to install.** It uses the PowerShell that already comes with Windows.
+- **Nothing hidden.** Plain, readable scripts. No `.exe`, and nothing is
+  downloaded while it runs. You can read every line before you run it.
+- **Your files are safe.** It never deletes your files, and it skips OneDrive
+  removal if your folders are stored there.
+- **Windows keeps working.** Microsoft Store, Edge, Defender, Search and Windows
+  Update all stay.
+- **Reversible.** Everything it changes can be undone (see
+  [Undoing changes](#undoing-changes)).
+
+## Quick start
+
+> **Needs:** Windows 11 and an administrator account.
+
+1. Click **Code > Download ZIP** at the top of this page.
+2. Right-click the ZIP and choose **Extract All**. Don't run it from inside the
+   ZIP, because the launcher needs the other files next to it.
+3. Double-click **`Run win-tweaks.bat`**.
+4. If Windows says "Windows protected your PC", click **More info > Run
+   anyway**. At the admin prompt, click **Yes**.
+5. When it says **All done**, press any key and restart the PC.
+
+Big Windows feature updates can bring some apps or settings back. Running it
+again is safe.
+
+## The tools
 
 | Double-click | What it does |
 | --- | --- |
-| `Run win-tweaks.bat` | Turns off setup nags and ads, and removes optional Microsoft apps |
+| `Run win-tweaks.bat` | Turns off setup nags and ads, removes Copilot, AI features and optional Microsoft apps |
 | `Harden-Firewall.cmd` | Blocks incoming connections except the services you choose |
-
-Each one asks for administrator permission when it starts. Click **Yes**.
-
-## Requirements
-
-- Windows 11
-- An administrator account
-
-## Usage
-
-1. Download the repo (**Code > Download ZIP** on GitHub) and unzip it.
-2. Double-click `Run win-tweaks.bat` and click **Yes** at the admin prompt.
-3. When it says **All done**, press any key and restart the PC.
-
-Keep all the files in the same folder. `Run win-tweaks.bat` needs the two
-`.ps1` scripts next to it.
-
-If Windows says the file came from the internet, choose **More info > Run
-anyway** (SmartScreen) or **Run** (security warning).
 
 ## What `Run win-tweaks.bat` changes
 
